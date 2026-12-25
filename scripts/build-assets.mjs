@@ -104,13 +104,10 @@ const hero = (t, mobile) => {
   const px = mobile ? M : W - M - PW * k, py = mobile ? 508 : (H - PH * k) / 2;
   const size = mobile ? 79 : 70, big = size * 1.2, lh = size * 1.16;
   const y0 = mobile ? 218 : 226;
-  let h = text("bold", "If it still runs", M, y0, size, t.fg);
-  h += text("bold", "on", M, y0 + lh, size, t.fg);
-  const wx = M + width("bold", "on ", size), ww = width("serif", "paper", big);
-  h += text("serif", "paper", wx, y0 + lh, big, t.gold);
-  h += text("bold", ", I’ll turn", wx + ww, y0 + lh, size, t.fg);
-  h += text("bold", "it into a product.", M, y0 + 2 * lh, size, t.fg);
-  const sy = y0 + lh - size * 0.24;
+  const wx = M + width("bold", "From ", size), ww = width("serif", "paper", big);
+  let h = text("bold", "From", M, y0, size, t.fg) + text("serif", "paper", wx, y0, big, t.gold);
+  h += text("bold", "to product, and", M, y0 + lh, size, t.fg) + text("bold", "everything after.", M, y0 + 2 * lh, size, t.fg);
+  const sy = y0 - size * 0.24;
   h += `<path class="strike" pathLength="1" d="M${wx - 6} ${sy + 5}C${wx + ww * 0.3} ${sy - 7} ${wx + ww * 0.6} ${sy + 9} ${wx + ww + 6} ${sy - 4}" fill="none" stroke="${t.fg}" stroke-width="5" stroke-linecap="round"/>`;
   const by = mobile ? 72 : 84;
   h += logo(t, M - 6, by - 34, 1.35) + text("bold", "Sergeo", M + 60, by + 2, 27, t.fg) + text("serif", "Moffo", M + 60 + width("bold", "Sergeo ", 27), by + 2, 33, t.gold);
@@ -132,7 +129,7 @@ const hero = (t, mobile) => {
   const glows = mobile
     ? `<circle cx="640" cy="560" r="460" fill="url(#gg)"/><circle cx="40" cy="940" r="420" fill="url(#gp)"/>`
     : `<circle cx="1120" cy="60" r="460" fill="url(#gg)"/><circle cx="620" cy="560" r="420" fill="url(#gp)"/>`;
-  return frame(t, W, H, "If it still runs on paper, I'll turn it into a product.", css, h + panel, glows);
+  return frame(t, W, H, "From paper to product, and everything after.", css, h + panel, glows);
 };
 
 // ---------------------------------------------------------------- stack map
@@ -185,7 +182,7 @@ const map = (t, mobile) => {
 
 // ---------------------------------------------------------------- intro
 // "*word*" is set in the gold serif, "_word_" in the foreground colour.
-const INTRO = "I build _enterprise apps_ at *Accenture,* and _products_ for companies, schools and churches still living in *a\u00a0notebook.*";
+const INTRO = "I take _entrepreneurs_ through their *whole digital transformation,* and I work on _products already running,_ today at *Accenture.*";
 const intro = (t, mobile) => {
   const W = mobile ? 720 : 1280, size = mobile ? 50 : 48, lh = size * 1.36;
   const words = [];

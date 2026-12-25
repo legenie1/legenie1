@@ -3,7 +3,7 @@
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/hero-dark-mobile.svg">
   <source media="(max-width: 600px)" srcset="assets/hero-light-mobile.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
-  <img alt="If it still runs on paper, I'll turn it into a product. A handwritten building site ledger becomes an app." src="assets/hero-light.svg" width="100%">
+  <img alt="From paper to product, and everything after. A handwritten building site ledger becomes an app." src="assets/hero-light.svg" width="100%">
 </picture>
 </p>
 
@@ -12,7 +12,7 @@
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/intro-dark-mobile.svg">
   <source media="(max-width: 600px)" srcset="assets/intro-light-mobile.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/intro-dark.svg">
-  <img alt="I build enterprise apps at Accenture, and products for companies, schools and churches still living in a notebook." src="assets/intro-light.svg" width="100%">
+  <img alt="I take entrepreneurs through their whole digital transformation, and I work on products already running, today at Accenture." src="assets/intro-light.svg" width="100%">
 </picture>
 </p>
 
