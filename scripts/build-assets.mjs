@@ -1,0 +1,191 @@
+// Draws the README artwork (assets/*.svg). Text is converted to outlines, so the
+// files need no web font and look the same everywhere.
+//
+//   npm i --no-save opentype.js @fontsource/instrument-sans @fontsource/instrument-serif @fontsource/caveat
+//   node scripts/build-assets.mjs
+import fs from "node:fs";
+import path from "node:path";
+import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const require = createRequire(path.join(process.env.ASSET_DEPS || root, "noop.js"));
+const opentype = require("opentype.js");
+const font = (pkg, file) => {
+  const b = fs.readFileSync(path.join(path.dirname(require.resolve(`@fontsource/${pkg}/package.json`)), "files", `${pkg}-latin-${file}.woff`));
+  return opentype.parse(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength));
+};
+const F = {
+  sans: font("instrument-sans", "500-normal"),
+  bold: font("instrument-sans", "600-normal"),
+  serif: font("instrument-serif", "400-italic"),
+  hand: font("caveat", "500-normal"),
+};
+
+const width = (f, s, size) => F[f].getAdvanceWidth(s, size);
+const text = (f, s, x, y, size, fill, { anchor = "start", extra = "" } = {}) => {
+  const w = width(f, s, size);
+  const x0 = anchor === "end" ? x - w : anchor === "middle" ? x - w / 2 : x;
+  return `<path fill="${fill}" ${extra} d="${F[f].getPath(s, x0, y, size).toPathData(1)}"/>`;
+};
+
+const GOLD = "#c99a3a";
+const THEMES = {
+  dark: { bg: "#0e0f12", edge: "#ffffff1f", fg: "#ffffff", muted: "#b9bdc5", gold: "#dcb867", plum: "#b39ac6", steel: "#8a8f99", glowG: 0.2, glowP: 0.3 },
+  light: { bg: "#f8f9fa", edge: "#0e0f121a", fg: "#0e0f12", muted: "#5b606b", gold: "#9a7022", plum: "#7d6591", steel: "#5b606b", glowG: 0.3, glowP: 0.16 },
+};
+
+const MARK = {
+  frame: "M9 4 H26 L36 14 V31 A5 5 0 0 1 31 36 H9 A5 5 0 0 1 4 31 V9 A5 5 0 0 1 9 4 Z",
+  fold: "M26 4 V10 A4 4 0 0 0 30 14 H36",
+  s: "M17.4 16.6 C16.8 15.3 15.6 14.6 14 14.6 C12 14.6 10.6 15.7 10.6 17.3 C10.6 21 17.8 19.7 17.8 23.7 C17.8 25.4 16.3 26.6 14.2 26.6 C12.4 26.6 11 25.7 10.4 24.3",
+  m: "M21.6 26.6 V14.8 L25.8 21 L30 14.8 V26.6",
+};
+const logo = (t, x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${MARK.frame}" fill="${t.fg}"/><path d="${MARK.fold}" stroke="${GOLD}" stroke-width="2"/><path d="${MARK.s}" stroke="${t.bg}" stroke-width="2.1"/><path d="${MARK.m}" stroke="${t.bg}" stroke-width="2.1"/></g>`;
+
+const frame = (t, W, H, title, css, body, glows) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" role="img"><title>${title}</title>
+<defs><clipPath id="card"><rect width="${W}" height="${H}" rx="22"/></clipPath>
+<radialGradient id="gg"><stop stop-color="${GOLD}" stop-opacity="${t.glowG}"/><stop offset="1" stop-color="${GOLD}" stop-opacity="0"/></radialGradient>
+<radialGradient id="gp"><stop stop-color="#826a94" stop-opacity="${t.glowP}"/><stop offset="1" stop-color="#826a94" stop-opacity="0"/></radialGradient></defs>
+<style>${css}@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>
+<g clip-path="url(#card)"><rect width="${W}" height="${H}" fill="${t.bg}"/>${glows}${body}</g>
+<rect x=".75" y=".75" width="${W - 1.5}" height="${H - 1.5}" rx="21.5" fill="none" stroke="${t.edge}" stroke-width="1.5"/></svg>
+`;
+
+// ---------------------------------------------------------------- hero
+const ROWS = [
+  ["Cement, 40 bags", 220000, true],
+  ["Sand, 2 trucks", 150000, true],
+  ["Labour, week 2", 180000, false],
+  ["Transport", 45000, true],
+];
+const money = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, " ");
+const TOTAL = ROWS.reduce((n, r) => n + r[1], 0);
+
+const PW = 500, PH = 392, RH = 56;
+const paper = () => {
+  let o = `<rect width="${PW}" height="${PH}" fill="#fbfaf6"/>`;
+  for (let y = 78; y < PH; y += 28) o += `<path d="M0 ${y}H${PW}" stroke="#a9bdd6" stroke-opacity=".5"/>`;
+  o += `<path d="M58 0V${PH}" stroke="#d0605e" stroke-opacity=".55" stroke-width="1.5"/>`;
+  for (const y of [64, 196, 328]) o += `<circle cx="28" cy="${y}" r="9" fill="#0e0f12" fill-opacity=".16"/>`;
+  const ink = "#1f2a44";
+  o += text("hand", "October, building site", 78, 54, 38, ink);
+  ROWS.forEach(([n, a], i) => {
+    const y = 130 + i * RH - (i % 2) * 2;
+    o += text("hand", n, 78 + (i % 3) * 3, y, 34, ink) + text("hand", money(a), PW - 28 - (i % 2) * 7, y, 34, ink, { anchor: "end" });
+  });
+  // the treasurer's sum, wrong the first time
+  const y = 130 + 4 * RH;
+  o += text("hand", "Total", 78, y, 38, ink);
+  o += text("hand", "585 000", 262, y, 34, ink, { anchor: "middle" });
+  o += `<path d="M212 ${y - 6}C240 ${y - 18} 280 ${y - 4} 314 ${y - 15}M216 ${y - 14}C250 ${y - 5} 282 ${y - 17} 311 ${y - 6}" fill="none" stroke="${ink}" stroke-width="2.4" stroke-linecap="round"/>`;
+  o += text("hand", `${money(TOTAL)} ?`, PW - 22, y, 38, ink, { anchor: "end" });
+  return o;
+};
+const product = () => {
+  const ink = "#0e0f12", grey = "#5b606b";
+  let o = `<rect width="${PW}" height="${PH}" fill="#fff"/><rect width="${PW}" height="78" fill="#f2f3f5"/>`;
+  o += text("bold", "Building site", 28, 48, 25, ink) + text("sans", "October", PW - 28, 48, 20, grey, { anchor: "end" });
+  ROWS.forEach(([n, a, paid], i) => {
+    const y = 119 + i * RH;
+    o += text("sans", n, 28, y, 21, ink) + text("bold", money(a), PW - 28, y, 21, ink, { anchor: "end" });
+    o += `<rect x="236" y="${y - 21}" width="68" height="28" rx="14" fill="${paid ? "#d8f3e3" : "#f3e7c9"}"/>`;
+    o += text("bold", paid ? "Paid" : "Due", 270, y - 1.5, 15, paid ? "#0f6b3f" : "#7a581b", { anchor: "middle" });
+    o += `<path d="M28 ${y + 21}H${PW - 28}" stroke="#e6e8ec" stroke-width="1.5"/>`;
+  });
+  const y = 119 + 4 * RH + 10;
+  o += text("bold", "Total", 28, y, 25, ink) + text("bold", `${money(TOTAL)} FCFA`, PW - 28, y, 27, ink, { anchor: "end" });
+  return o;
+};
+
+const hero = (t, mobile) => {
+  const W = mobile ? 720 : 1280, H = mobile ? 1046 : 520, M = mobile ? 48 : 64;
+  const k = mobile ? (W - 2 * M) / PW : 1.06;
+  const px = mobile ? M : W - M - PW * k, py = mobile ? 508 : (H - PH * k) / 2;
+  const size = mobile ? 79 : 70, big = size * 1.2, lh = size * 1.16;
+  const y0 = mobile ? 218 : 226;
+  let h = text("bold", "If it still runs", M, y0, size, t.fg);
+  h += text("bold", "on", M, y0 + lh, size, t.fg);
+  const wx = M + width("bold", "on ", size), ww = width("serif", "paper", big);
+  h += text("serif", "paper", wx, y0 + lh, big, t.gold);
+  h += text("bold", ", I’ll turn", wx + ww, y0 + lh, size, t.fg);
+  h += text("bold", "it into a product.", M, y0 + 2 * lh, size, t.fg);
+  const sy = y0 + lh - size * 0.24;
+  h += `<path class="strike" pathLength="1" d="M${wx - 6} ${sy + 5}C${wx + ww * 0.3} ${sy - 7} ${wx + ww * 0.6} ${sy + 9} ${wx + ww + 6} ${sy - 4}" fill="none" stroke="${t.fg}" stroke-width="5" stroke-linecap="round"/>`;
+  const by = mobile ? 72 : 84;
+  h += logo(t, M - 6, by - 34, 1.35) + text("bold", "Sergeo", M + 60, by + 2, 27, t.fg) + text("serif", "Moffo", M + 60 + width("bold", "Sergeo ", 27), by + 2, 33, t.gold);
+  if (!mobile) h += text("sans", "Senior Java fullstack developer, Forward AI engineer", M, H - 62, 23, t.muted);
+
+  const move = (sign) => `0%,14%{transform:translateX(${-sign * PW}px)}42%,90%{transform:translateX(0)}100%{transform:translateX(${-sign * PW}px)}`;
+  const css = `.win,.in,.scan,.strike{animation:10s cubic-bezier(.6,0,.3,1) infinite}
+.win{transform:translateX(-${PW * 0.42}px);animation-name:w}.in{transform:translateX(${PW * 0.42}px);animation-name:i}
+.scan{transform:translateX(-${PW * 0.42}px);animation-name:w,f}
+.strike{stroke-dasharray:1.1;stroke-dashoffset:0;animation-name:s}
+@keyframes w{${move(1)}}@keyframes i{${move(-1)}}
+@keyframes f{0%,40%{opacity:1}45%,89%{opacity:0}91%,100%{opacity:1}}
+@keyframes s{0%,16%{stroke-dashoffset:1.1}36%,90%{stroke-dashoffset:0}100%{stroke-dashoffset:1.1}}`;
+  const panel = `<rect x="${px - 6}" y="${py + 16}" width="${PW * k + 12}" height="${PH * k}" rx="20" fill="#000" fill-opacity=".09"/>
+<g transform="translate(${px} ${py}) scale(${k})"><clipPath id="p"><rect width="${PW}" height="${PH}" rx="14"/></clipPath><g clip-path="url(#p)">${paper()}
+<g class="win"><g clip-path="url(#q)"><g class="in">${product()}</g></g></g><clipPath id="q"><rect width="${PW}" height="${PH}"/></clipPath>
+<g class="scan"><rect x="${PW - 90}" width="90" height="${PH}" fill="url(#sw)"/><rect x="${PW - 2}" width="4" height="${PH}" fill="${GOLD}"/></g></g>
+<linearGradient id="sw"><stop stop-color="${GOLD}" stop-opacity="0"/><stop offset="1" stop-color="${GOLD}" stop-opacity=".28"/></linearGradient></g>`;
+  const glows = mobile
+    ? `<circle cx="640" cy="560" r="460" fill="url(#gg)"/><circle cx="40" cy="940" r="420" fill="url(#gp)"/>`
+    : `<circle cx="1120" cy="60" r="460" fill="url(#gg)"/><circle cx="620" cy="560" r="420" fill="url(#gp)"/>`;
+  return frame(t, W, H, "If it still runs on paper, I'll turn it into a product.", css, h + panel, glows);
+};
+
+// ---------------------------------------------------------------- stack map
+const desktopLines = (t) => [
+  { c: t.steel, d: "M110 372H590L730 232L870 372H1170", st: [["Jenkins", 130, 372], ["SonarQube", 330, 372], ["Nexus", 530, 372], ["Docker", 950, 372], ["Azure", 1150, 372]] },
+  { c: t.plum, d: "M330 92H590L730 232L870 92H950", st: [["LLMs", 350, 92], ["RAG", 540, 92], ["Agents", 950, 92]] },
+  { c: t.gold, d: "M110 232H1170", st: [["React", 130, 232], ["React Native", 330, 232], ["BFF", 510, 232], ["Kafka", 950, 232], ["PostgreSQL", 1150, 232]] },
+];
+
+const mapDesktop = (t) => {
+  const W = 1280, H = 470;
+  let o = "", labels = "", trains = "";
+  let n = 0;
+  for (const l of desktopLines(t)) {
+    o += `<path d="${l.d}" fill="none" stroke="${l.c}" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>`;
+    trains += `<path class="tr t${n++}" pathLength="100" d="${l.d}" fill="none" stroke="${t.fg}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>`;
+    for (const [s, x, y] of l.st) labels += `<circle cx="${x}" cy="${y}" r="10" fill="${t.bg}" stroke="${t.fg}" stroke-width="4"/>` + text("bold", s, x, y + 46, 25, t.fg, { anchor: "middle" });
+  }
+  labels += `<rect x="570" y="198" width="320" height="68" rx="34" fill="${t.bg}" stroke="${t.fg}" stroke-width="6"/>`;
+  labels += text("bold", "Java + Spring Boot", 730, 242, 30, t.fg, { anchor: "middle" });
+  labels += text("serif", "AI", 64, 104, 42, t.plum) + text("serif", "Product", 64, 190, 42, t.gold) + text("serif", "Delivery", 64, 336, 42, t.steel);
+  return [W, H, o + trains + labels];
+};
+const mapMobile = (t) => {
+  const W = 720, H = 1060, X = 330;
+  // one vertical trunk, delivery joining from the left and AI from the right
+  const trunk = `M${X} 170V1000`;
+  const ai = `M${X + 210} 170V420L${X} 630`;
+  const del = `M${X} 630L${X - 210} 420V170`;
+  let o = "";
+  const L = [[del, t.steel], [ai, t.plum], [trunk, t.gold]];
+  for (const [d, c] of L) o += `<path d="${d}" fill="none" stroke="${c}" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/>`;
+  L.forEach(([d], i) => (o += `<path class="tr t${i}" pathLength="100" d="${d}" fill="none" stroke="${t.fg}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>`));
+  const dot = (x, y) => `<circle cx="${x}" cy="${y}" r="12" fill="${t.bg}" stroke="${t.fg}" stroke-width="5"/>`;
+  const st = (s, x, y) => dot(x, y) + text("bold", s, x + 26, y + 11, 31, t.fg);
+  o += [["React", 200], ["Native", 300], ["BFF", 400]].map(([s, y]) => st(s, X, y)).join("");
+  o += [["LLMs", 200], ["RAG", 300], ["Agents", 400]].map(([s, y]) => st(s, X + 210, y)).join("");
+  o += [["Jenkins", 200], ["Docker", 300], ["Azure", 400]].map(([s, y]) => st(s, X - 210, y)).join("");
+  o += [["Kafka", 800], ["PostgreSQL", 900], ["MongoDB", 1000]].map(([s, y]) => st(s, X, y)).join("");
+  o += `<circle cx="${X}" cy="630" r="25" fill="${t.bg}" stroke="${t.fg}" stroke-width="7"/><circle cx="${X}" cy="630" r="10" fill="${t.gold}"/>`;
+  o += text("bold", "Java +", X + 48, 652, 39, t.fg) + text("bold", "Spring Boot", X + 48, 697, 39, t.fg);
+  o += text("serif", "Delivery", X - 210, 106, 48, t.steel, { anchor: "middle" }) + text("serif", "Product", X, 106, 48, t.gold, { anchor: "middle" }) + text("serif", "AI", X + 210, 106, 48, t.plum, { anchor: "middle" });
+  return [W, H, o];
+};
+const map = (t, mobile) => {
+  const [W, H, body] = mobile ? mapMobile(t) : mapDesktop(t);
+  const css = `.tr{stroke-dasharray:5 200;stroke-dashoffset:6;animation:r 7s linear infinite}.t1{animation-delay:-2.4s;animation-duration:8s}.t2{animation-delay:-4.5s;animation-duration:6s}@keyframes r{to{stroke-dashoffset:-101}}`;
+  return frame(t, W, H, "My stack as a metro map. Product, AI and delivery lines all meet at Java and Spring Boot.", css, body, `<circle cx="${W * 0.57}" cy="${H / 2}" r="${mobile ? 420 : 380}" fill="url(#gg)"/>`);
+};
+
+for (const [name, t] of Object.entries(THEMES))
+  for (const mobile of [false, true]) {
+    const suffix = `${name}${mobile ? "-mobile" : ""}.svg`;
+    fs.writeFileSync(path.join(root, "assets", `hero-${suffix}`), hero(t, mobile));
+    fs.writeFileSync(path.join(root, "assets", `stack-${suffix}`), map(t, mobile));
+  }
