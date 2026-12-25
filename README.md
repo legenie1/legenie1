@@ -1,45 +1,52 @@
+<p>
 <picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/hero-dark-mobile.svg">
   <source media="(max-width: 600px)" srcset="assets/hero-light-mobile.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
   <img alt="If it still runs on paper, I'll turn it into a product. A handwritten building site ledger becomes an app." src="assets/hero-light.svg" width="100%">
 </picture>
+</p>
 
-I'm Sergeo. At Accenture I build end-to-end apps for enterprise clients: React in front, Java and Spring behind, Azure underneath, and AI in production. I live in Mauritius.
+<p>
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/intro-dark-mobile.svg">
+  <source media="(max-width: 600px)" srcset="assets/intro-light-mobile.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/intro-dark.svg">
+  <img alt="I build enterprise apps at Accenture, and products for companies, schools and churches still living in a notebook." src="assets/intro-light.svg" width="100%">
+</picture>
+</p>
 
-The rest of my time goes to companies, schools and churches that still run on a notebook. I design the product, write the interface and the server, and move them over without breaking what already works.
+<p>
+<a href="https://www.sergeomoffo.com"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/button-site-dark.svg"><img alt="See my work" src="assets/button-site-light.svg" height="34"></picture></a>
+<a href="https://calendly.com/sergeomoffo1/30min"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/button-call-dark.svg"><img alt="Book a call" src="assets/button-call-light.svg" height="34"></picture></a>
+<a href="https://www.linkedin.com/in/sergeo-selagsa-moffo-138439198"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/button-linkedin-dark.svg"><img alt="LinkedIn" src="assets/button-linkedin-light.svg" height="34"></picture></a>
+</p>
 
-[**sergeomoffo.com**](https://www.sergeomoffo.com) · [Book 30 minutes](https://calendly.com/sergeomoffo1/30min) · [LinkedIn](https://www.linkedin.com/in/sergeo-selagsa-moffo-138439198)
+## Built and live
 
-## Before and after
+<p align="center">
+<a href="https://wa.gestafly.com"><img alt="WaFly, WhatsApp inbox and campaigns" src="assets/product-wafly.svg" width="32%"></a>
+<a href="https://bill.groupgesta.com"><img alt="GestaBill, billing and point of sale" src="assets/product-gestabill.svg" width="32%"></a>
+<a href="https://church.groupgesta.com"><img alt="GestaChurch, church management" src="assets/product-gestachurch.svg" width="32%"></a>
+<a href="https://phileo.site"><img alt="Phileo, wedding sites" src="assets/product-phileo.svg" width="32%"></a>
+<a href="https://rezzotrack.com"><img alt="RezzoTrack, project tracking from abroad" src="assets/product-rezzotrack.svg" width="32%"></a>
+<a href="https://postcraft.sergeomoffo.com"><img alt="PostCraft, AI writing for social media" src="assets/product-postcraft.svg" width="32%"></a>
+<a href="https://gestahr.com"><img alt="GestaHR, time tracking and HR" src="assets/product-gestahr.svg" width="32%"></a>
+<a href="https://retrouvemoi.groupgesta.com"><img alt="RetrouveMoi, lost and found" src="assets/product-retrouvemoi.svg" width="32%"></a>
+<a href="https://edu.groupgesta.com"><img alt="GestaEdu, school management" src="assets/product-gestaedu.svg" width="32%"></a>
+</p>
 
-| It used to be | Now it's |
-| :-- | :-- |
-| One phone passed around by three employees | [WaFly](https://wa.gestafly.com), a shared WhatsApp inbox with Meta campaigns, a REST API and signed webhooks |
-| A carbon receipt book | [GestaBill](https://bill.groupgesta.com), billing, point of sale, stock and accounting |
-| A tally board at church | [GestaChurch](https://church.groupgesta.com), members, attendance and tithes, with a Windows app that works offline |
-| A cousin's word that the house is going up | [RezzoTrack](https://rezzotrack.com), photo reports within 24 hours and live GPS |
-| Printed cards and RSVPs by phone | [Phileo](https://phileo.site), a bilingual wedding site with live RSVPs and QR tickets on WhatsApp |
-| A paper sign-in sheet | [GestaHR](https://gestahr.com), geolocated time tracking |
-| A forwarded Facebook post | [RetrouveMoi](https://retrouvemoi.groupgesta.com), one nationwide search for what's lost |
+## The stack
 
-## How I get there
-
+<p>
 <picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/stack-dark-mobile.svg">
   <source media="(max-width: 600px)" srcset="assets/stack-light-mobile.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/stack-dark.svg">
   <img alt="My stack as a metro map. The product line runs through React, React Native, a BFF, Kafka and PostgreSQL. The AI line has LLMs, RAG and agents. The delivery line has Jenkins, SonarQube, Nexus, Docker and Azure. All three meet at Java and Spring Boot." src="assets/stack-light.svg" width="100%">
 </picture>
+</p>
 
-## Code you can read
+## Open source
 
-Most of my product code is private. These repos are open:
-
-- [liteshow-plus](https://github.com/legenie1/liteshow-plus) projects slides and videos on a second screen. Rust, Tauri and Svelte.
-- [c4-ecommerce-usecase](https://github.com/legenie1/c4-ecommerce-usecase) models an e-commerce platform in C4, written as code with LikeC4.
-- [springboot4](https://github.com/legenie1/springboot4) tries out what's new in Spring Boot 4 and Spring Framework 7.
-- [cypress-visual-testing](https://github.com/legenie1/cypress-visual-testing) catches visual regressions with Cypress.
-- [spring_ci_cd](https://github.com/legenie1/spring_ci_cd) takes a Spring app through Jenkins, SonarQube, Nexus and Docker.
-
-Still have a process living in a notebook? [Tell me about it.](https://calendly.com/sergeomoffo1/30min)
+[liteshow-plus](https://github.com/legenie1/liteshow-plus) · [c4-ecommerce-usecase](https://github.com/legenie1/c4-ecommerce-usecase) · [springboot4](https://github.com/legenie1/springboot4) · [cypress-visual-testing](https://github.com/legenie1/cypress-visual-testing) · [spring_ci_cd](https://github.com/legenie1/spring_ci_cd)

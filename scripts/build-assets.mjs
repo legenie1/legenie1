@@ -183,9 +183,69 @@ const map = (t, mobile) => {
   return frame(t, W, H, "My stack as a metro map. Product, AI and delivery lines all meet at Java and Spring Boot.", css, body, `<circle cx="${W * 0.57}" cy="${H / 2}" r="${mobile ? 420 : 380}" fill="url(#gg)"/>`);
 };
 
-for (const [name, t] of Object.entries(THEMES))
-  for (const mobile of [false, true]) {
-    const suffix = `${name}${mobile ? "-mobile" : ""}.svg`;
-    fs.writeFileSync(path.join(root, "assets", `hero-${suffix}`), hero(t, mobile));
-    fs.writeFileSync(path.join(root, "assets", `stack-${suffix}`), map(t, mobile));
+// ---------------------------------------------------------------- intro
+// "*word*" is set in the gold serif, "_word_" in the foreground colour.
+const INTRO = "I build _enterprise apps_ at *Accenture,* and _products_ for companies, schools and churches still living in *a\u00a0notebook.*";
+const intro = (t, mobile) => {
+  const W = mobile ? 720 : 1280, size = mobile ? 50 : 48, lh = size * 1.36;
+  const words = [];
+  let mode = "";
+  for (const raw of INTRO.split(" ")) {
+    if (/^[*_]/.test(raw)) mode = raw[0];
+    words.push([raw.replace(/[*_]/g, ""), mode]);
+    if (/[*_]$/.test(raw)) mode = "";
   }
+  let x = 0, y = size, o = "";
+  for (const [w, m] of words) {
+    const f = m === "*" ? "serif" : "sans", z = m === "*" ? size * 1.18 : size;
+    const len = width(f, w, z);
+    if (x + len > W) (x = 0), (y += lh);
+    o += text(f, w, x, y, z, m === "*" ? t.gold : m ? t.fg : t.muted);
+    x += len + size * 0.25;
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${Math.ceil(y + size * 0.42)}" role="img"><title>${INTRO.replace(/[*_]/g, "")}</title>${o}</svg>\n`;
+};
+
+const button = (t, label, solid) => {
+  const W = Math.round(width("bold", label, 17) + 44);
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="44" viewBox="0 0 ${W} 44" role="img"><title>${label}</title><rect x="1" y="1" width="${W - 2}" height="42" rx="10" fill="${solid ? t.fg : "none"}" stroke="${solid ? t.fg : t.steel}" stroke-width="1.5"/>${text("bold", label, W / 2, 28, 17, solid ? t.bg : t.fg, { anchor: "middle" })}</svg>\n`;
+};
+
+// ---------------------------------------------------------------- products
+// Square tiles: a crop from assets/shots, the name, and what it replaced.
+const PRODUCTS = [
+  ["wafly", "WaFly", "one shared phone"],
+  ["gestabill", "GestaBill", "carbon receipt book"],
+  ["gestachurch", "GestaChurch", "tally board"],
+  ["phileo", "Phileo", "printed cards"],
+  ["rezzotrack", "RezzoTrack", "a cousin’s word"],
+  ["postcraft", "PostCraft", "a blank page"],
+  ["gestahr", "GestaHR", "paper sign-in sheet"],
+  ["retrouvemoi", "RetrouveMoi", "forwarded post"],
+  ["gestaedu", "GestaEdu", "loose grade sheets"],
+];
+const tile = ([slug, name, old]) => {
+  const img = fs.readFileSync(path.join(root, "assets", "shots", `${slug}.jpg`)).toString("base64");
+  const w = width("hand", old, 42), ink = "#1f2a44";
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" role="img"><title>${name}, instead of ${old}</title>
+<clipPath id="c"><rect width="480" height="480" rx="26"/></clipPath><g clip-path="url(#c)"><rect width="480" height="480" fill="#fbfaf6"/>
+<image width="480" height="364" preserveAspectRatio="xMidYMid slice" href="data:image/jpeg;base64,${img}"/>
+${text("bold", name, 26, 411, 40, "#0e0f12")}${text("hand", old, 26, 458, 42, ink)}
+<path d="M20 449C${20 + w * 0.3} 441 ${20 + w * 0.65} 452 ${32 + w} 443" fill="none" stroke="${GOLD}" stroke-width="4" stroke-linecap="round"/></g>
+<rect x="1" y="1" width="478" height="478" rx="25" fill="none" stroke="#0e0f12" stroke-opacity=".16" stroke-width="2"/></svg>
+`;
+};
+
+const save = (name, svg) => fs.writeFileSync(path.join(root, "assets", `${name}.svg`), svg);
+for (const p of PRODUCTS) save(`product-${p[0]}`, tile(p));
+for (const [name, t] of Object.entries(THEMES)) {
+  save(`button-site-${name}`, button(t, "See my work", true));
+  save(`button-call-${name}`, button(t, "Book a call", false));
+  save(`button-linkedin-${name}`, button(t, "LinkedIn", false));
+  for (const mobile of [false, true]) {
+    const suffix = name + (mobile ? "-mobile" : "");
+    save(`hero-${suffix}`, hero(t, mobile));
+    save(`intro-${suffix}`, intro(t, mobile));
+    save(`stack-${suffix}`, map(t, mobile));
+  }
+}
