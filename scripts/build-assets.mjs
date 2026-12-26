@@ -307,6 +307,13 @@ const button = (t, label, solid) => {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="44" viewBox="0 0 ${W} 44" role="img"><title>${label}</title><rect x="1" y="1" width="${W - 2}" height="42" rx="10" fill="${solid ? t.fg : "none"}" stroke="${solid ? t.fg : t.steel}" stroke-width="1.5"/>${text("bold", label, W / 2, 28, 17, solid ? t.bg : t.fg, { anchor: "middle" })}</svg>\n`;
 };
 
+// Language switch. A README can't redraw it on click, so it shows both languages and no active one.
+const languageSwitch = (t) => {
+  const a = width("bold", "English", 17), b = width("bold", "Français", 17), W = Math.round(a + b + 88), x = 22 + a + 12;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="44" viewBox="0 0 ${W} 44" role="img"><title>English / Français</title><rect x="1" y="1" width="${W - 2}" height="42" rx="21" fill="${t.bg}" stroke="${t.steel}" stroke-width="1.5"/>${text("bold", "English", 22, 28, 17, t.fg)}${text("bold", "Français", W - 22, 28, 17, t.fg, { anchor: "end" })}
+<path d="M${x} 18h18m-5-5 5 5-5 5M${x + 20} 27h-18m5-5-5 5 5 5" fill="none" stroke="${t.gold}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>\n`;
+};
+
 // ---------------------------------------------------------------- products
 // Square tiles: a crop from assets/shots, the name, and what it replaced.
 const PRODUCTS = {
@@ -333,6 +340,7 @@ ${text("bold", name, 26, 411, 40, "#0e0f12")}${text("hand", old, 26, 458, 42, in
 `;
 };
 
+for (const [name, t] of Object.entries(THEMES)) fs.writeFileSync(path.join(root, "assets", `switch-${name}.svg`), languageSwitch(t));
 for (const lang of Object.keys(COPY)) {
   copy = COPY[lang];
   const dir = path.join(root, "assets", lang === "en" ? "" : lang);

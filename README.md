@@ -1,5 +1,5 @@
-<details name="lang">
-<summary><b>Français</b></summary>
+<details>
+<summary><picture><source media="(prefers-color-scheme: dark)" srcset="assets/switch-dark.svg"><img alt="English / Français" src="assets/switch-light.svg" height="34" align="middle"></picture></summary>
 <br>
 
 <p>
@@ -66,11 +66,9 @@
 
 [liteshow-plus](https://github.com/legenie1/liteshow-plus) · [c4-ecommerce-usecase](https://github.com/legenie1/c4-ecommerce-usecase) · [springboot4](https://github.com/legenie1/springboot4) · [cypress-visual-testing](https://github.com/legenie1/cypress-visual-testing) · [spring_ci_cd](https://github.com/legenie1/spring_ci_cd)
 
-</details>
+---
 
-<details name="lang" open>
-<summary><b>English</b></summary>
-<br>
+</details>
 
 <p>
 <picture>
@@ -135,5 +133,3 @@
 ## Open source
 
 [liteshow-plus](https://github.com/legenie1/liteshow-plus) · [c4-ecommerce-usecase](https://github.com/legenie1/c4-ecommerce-usecase) · [springboot4](https://github.com/legenie1/springboot4) · [cypress-visual-testing](https://github.com/legenie1/cypress-visual-testing) · [spring_ci_cd](https://github.com/legenie1/spring_ci_cd)
-
-</details>
