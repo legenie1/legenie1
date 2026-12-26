@@ -49,6 +49,17 @@
 </picture>
 </p>
 
+## The last 12 months
+
+<p>
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/stats-dark-mobile.svg">
+  <source media="(max-width: 600px)" srcset="assets/stats-light-mobile.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/stats-dark.svg">
+  <img alt="My GitHub contributions over the last 12 months, one bar per week, with the total, active days and longest streak." src="assets/stats-light.svg" width="100%">
+</picture>
+</p>
+
 ## Open source
 
 [liteshow-plus](https://github.com/legenie1/liteshow-plus) · [c4-ecommerce-usecase](https://github.com/legenie1/c4-ecommerce-usecase) · [springboot4](https://github.com/legenie1/springboot4) · [cypress-visual-testing](https://github.com/legenie1/cypress-visual-testing) · [spring_ci_cd](https://github.com/legenie1/spring_ci_cd)

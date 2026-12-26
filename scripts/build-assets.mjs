@@ -57,6 +57,8 @@ const COPY = {
     },
     lines: ["Product", "AI", "Delivery"],
     stack: "My stack as a metro map. Product, AI and delivery lines all meet at Java and Spring Boot.",
+    locale: "en-US",
+    stats: { total: "contributions in the last year", active: "active days", streak: "days, longest streak", peak: "best week" },
   },
   fr: {
     hero: ["Du", "papier", "au produit, et", "tout ce qui suit."],
@@ -83,6 +85,8 @@ const COPY = {
     },
     lines: ["Produit", "IA", "Livraison"],
     stack: "Ma stack en plan de métro. Les lignes Produit, IA et Livraison se croisent à Java et Spring Boot.",
+    locale: "fr-FR",
+    stats: { total: "contributions en un an", active: "jours actifs", streak: "jours d’affilée, record", peak: "meilleure semaine" },
   },
 };
 let copy = COPY.en;
@@ -235,6 +239,47 @@ const map = (t, mobile) => {
   return frame(t, W, H, copy.stack, css, body, `<circle cx="${W * 0.57}" cy="${H / 2}" r="${mobile ? 420 : 380}" fill="url(#gg)"/>`);
 };
 
+// ---------------------------------------------------------------- contributions
+// One bar per week, from assets/contributions.json (see fetch-contributions.mjs).
+const DAYS = JSON.parse(fs.readFileSync(path.join(root, "assets", "contributions.json"), "utf8"));
+const stats = (t, mobile) => {
+  const W = mobile ? 720 : 1280, H = mobile ? 840 : 400, M = mobile ? 48 : 64;
+  const num = (n) => n.toLocaleString(copy.locale).replace(/\s/g, " ");
+  const weeks = [];
+  for (let i = 0; i < DAYS.length; i += 7) weeks.push(DAYS.slice(i, i + 7));
+  const sums = weeks.map((w) => w.reduce((n, d) => n + d[1], 0));
+  const max = Math.max(...sums), total = sums.reduce((a, b) => a + b, 0), active = DAYS.filter((d) => d[1]).length;
+  let run = 0, streak = 0;
+  for (const [, n] of DAYS) streak = Math.max(streak, (run = n ? run + 1 : 0));
+
+  const big = mobile ? 168 : 136, y0 = mobile ? 190 : 170, small = mobile ? 62 : 46, label = mobile ? 29 : 21;
+  let o = text("bold", num(total), M - 6, y0, big, t.fg) + text("sans", copy.stats.total, M, y0 + (mobile ? 66 : 52), mobile ? 34 : 25, t.muted);
+  const y1 = mobile ? 368 : 312, x2 = M + (mobile ? 260 : 160);
+  o += text("bold", num(active), M, y1, small, t.fg) + text("sans", copy.stats.active, M, y1 + label * 1.5, label, t.muted);
+  o += text("bold", num(streak), x2, y1, small, t.fg) + text("sans", copy.stats.streak, x2, y1 + label * 1.5, label, t.muted);
+
+  const x = mobile ? M : 520, base = mobile ? 750 : 312, h = mobile ? 230 : 200, step = (W - M - x) / weeks.length, bw = step - (mobile ? 3 : 4);
+  o += `<path d="M${x} ${base + 1}H${W - M}" stroke="${t.steel}" stroke-opacity=".5" stroke-width="1.5"/>`;
+  const axis = mobile ? 26 : 20;
+  let lastLabel = -9;
+  weeks.forEach((w, i) => {
+    const bh = (sums[i] / max) * h, bx = x + i * step, r = Math.min(4, bw / 2, bh);
+    if (bh) o += `<path class="b" style="animation-delay:${i * 18}ms" fill="${t.gold}" d="M${bx.toFixed(1)} ${base}v${(r - bh).toFixed(1)}q0 ${-r} ${r} ${-r}h${(bw - 2 * r).toFixed(1)}q${r} 0 ${r} ${r}V${base}z"/>`;
+    const first = w.find((d) => d[0].endsWith("-01"));
+    if (!first || i - lastLabel < (mobile ? 7 : 4)) return;
+    const name = new Date(first[0] + "T00:00Z").toLocaleDateString(copy.locale, { month: "short", timeZone: "UTC" }).replace(".", "");
+    if (bx + width("sans", name, axis) > W - M) return;
+    lastLabel = i;
+    o += text("sans", name, bx, base + axis * 1.6, axis, t.muted);
+  });
+  const p = sums.indexOf(max), peak = `${num(max)}, ${copy.stats.peak}`, pw = width("bold", peak, mobile ? 28 : 21);
+  o += text("bold", peak, Math.min(Math.max(x + p * step + bw / 2 - pw / 2, x), W - M - pw), base - h - 16, mobile ? 28 : 21, t.fg);
+
+  const css = `.b{transform-origin:0 ${base}px;animation:g .9s cubic-bezier(.2,.8,.2,1) backwards}@keyframes g{from{transform:scaleY(.08)}}`;
+  const title = `${num(total)} ${copy.stats.total}, ${num(active)} ${copy.stats.active}, ${num(streak)} ${copy.stats.streak}`;
+  return frame(t, W, H, title, css, o, `<circle cx="${W * 0.8}" cy="${H}" r="${mobile ? 460 : 420}" fill="url(#gg)"/><circle cx="${W * 0.1}" cy="0" r="380" fill="url(#gp)"/>`);
+};
+
 // ---------------------------------------------------------------- intro
 // "*word*" is set in the gold serif, "_word_" in the foreground colour.
 const intro = (t, mobile) => {
@@ -303,6 +348,7 @@ for (const lang of Object.keys(COPY)) {
       save(`hero-${suffix}`, hero(t, mobile));
       save(`intro-${suffix}`, intro(t, mobile));
       save(`stack-${suffix}`, map(t, mobile));
+      save(`stats-${suffix}`, stats(t, mobile));
     }
   }
 }

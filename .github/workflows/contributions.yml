@@ -1,0 +1,27 @@
+name: Refresh contribution stats
+
+on:
+  schedule:
+    - cron: "17 4 * * 1" # Mondays, 04:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm i --no-save --no-package-lock opentype.js@2.0.2 @fontsource/instrument-sans@5.3.1 @fontsource/instrument-serif@5.3.1 @fontsource/caveat@5.3.1 
+      - run: node scripts/fetch-contributions.mjs
+      - run: node scripts/build-assets.mjs
+      - name: Commit if something changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/contributions.json assets/stats-*.svg assets/fr/stats-*.svg
+          git diff --cached --quiet || (git commit -m "Refresh contribution stats" && git push)
