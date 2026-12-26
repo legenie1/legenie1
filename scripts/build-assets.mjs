@@ -29,6 +29,64 @@ const text = (f, s, x, y, size, fill, { anchor = "start", extra = "" } = {}) => 
   return `<path fill="${fill}" ${extra} d="${F[f].getPath(s, x0, y, size).toPathData(1)}"/>`;
 };
 
+// ---------------------------------------------------------------- words
+// English goes to assets/, every other language to assets/<lang>/.
+const COPY = {
+  en: {
+    hero: ["From", "paper", "to product, and", "everything after."],
+    role: "Senior Java fullstack developer, Forward AI engineer",
+    ledger: "October, building site",
+    site: "Building site",
+    month: "October",
+    rows: ["Cement, 40 bags", "Sand, 2 trucks", "Labour, week 2", "Transport"],
+    paid: "Paid",
+    due: "Due",
+    intro: "I take _entrepreneurs_ through their *whole digital transformation,* and I work on _products already running,_ today at *Accenture.*",
+    buttons: ["See my work", "Book a call"],
+    insteadOf: "instead of",
+    replaced: {
+      wafly: "one shared phone",
+      gestabill: "carbon receipt book",
+      gestachurch: "tally board",
+      phileo: "printed cards",
+      rezzotrack: "a cousin’s word",
+      postcraft: "a blank page",
+      gestahr: "paper sign-in sheet",
+      retrouvemoi: "forwarded post",
+      gestaedu: "loose grade sheets",
+    },
+    lines: ["Product", "AI", "Delivery"],
+    stack: "My stack as a metro map. Product, AI and delivery lines all meet at Java and Spring Boot.",
+  },
+  fr: {
+    hero: ["Du", "papier", "au produit, et", "tout ce qui suit."],
+    role: "Développeur Java fullstack senior, Forward AI Engineer",
+    ledger: "Octobre, chantier",
+    site: "Chantier",
+    month: "Octobre",
+    rows: ["Ciment, 40 sacs", "Sable, 2 camions", "Ouvriers, sem. 2", "Transport"],
+    paid: "Payé",
+    due: "Dû",
+    intro: "J’accompagne les _entrepreneurs_ dans *toute leur transformation digitale,* et je travaille sur des _produits déjà en service,_ aujourd’hui chez *Accenture.*",
+    buttons: ["Mes projets", "Réserver un appel"],
+    insteadOf: "au lieu de :",
+    replaced: {
+      wafly: "un téléphone pour trois",
+      gestabill: "carnet à souches",
+      gestachurch: "présences au tableau",
+      phileo: "cartes imprimées",
+      rezzotrack: "la parole d’un cousin",
+      postcraft: "la page blanche",
+      gestahr: "fiche de présence",
+      retrouvemoi: "photo floue relayée",
+      gestaedu: "feuilles volantes",
+    },
+    lines: ["Produit", "IA", "Livraison"],
+    stack: "Ma stack en plan de métro. Les lignes Produit, IA et Livraison se croisent à Java et Spring Boot.",
+  },
+};
+let copy = COPY.en;
+
 const GOLD = "#c99a3a";
 const THEMES = {
   dark: { bg: "#0e0f12", edge: "#ffffff1f", fg: "#ffffff", muted: "#b9bdc5", gold: "#dcb867", plum: "#b39ac6", steel: "#8a8f99", glowG: 0.2, glowP: 0.3 },
@@ -53,14 +111,9 @@ const frame = (t, W, H, title, css, body, glows) => `<svg xmlns="http://www.w3.o
 `;
 
 // ---------------------------------------------------------------- hero
-const ROWS = [
-  ["Cement, 40 bags", 220000, true],
-  ["Sand, 2 trucks", 150000, true],
-  ["Labour, week 2", 180000, false],
-  ["Transport", 45000, true],
-];
+const AMOUNTS = [[220000, true], [150000, true], [180000, false], [45000, true]];
 const money = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, " ");
-const TOTAL = ROWS.reduce((n, r) => n + r[1], 0);
+const TOTAL = AMOUNTS.reduce((n, r) => n + r[0], 0);
 
 const PW = 500, PH = 392, RH = 56;
 const paper = () => {
@@ -69,8 +122,9 @@ const paper = () => {
   o += `<path d="M58 0V${PH}" stroke="#d0605e" stroke-opacity=".55" stroke-width="1.5"/>`;
   for (const y of [64, 196, 328]) o += `<circle cx="28" cy="${y}" r="9" fill="#0e0f12" fill-opacity=".16"/>`;
   const ink = "#1f2a44";
-  o += text("hand", "October, building site", 78, 54, 38, ink);
-  ROWS.forEach(([n, a], i) => {
+  o += text("hand", copy.ledger, 78, 54, 38, ink);
+  AMOUNTS.forEach(([a], i) => {
+    const n = copy.rows[i];
     const y = 130 + i * RH - (i % 2) * 2;
     o += text("hand", n, 78 + (i % 3) * 3, y, 34, ink) + text("hand", money(a), PW - 28 - (i % 2) * 7, y, 34, ink, { anchor: "end" });
   });
@@ -85,12 +139,13 @@ const paper = () => {
 const product = () => {
   const ink = "#0e0f12", grey = "#5b606b";
   let o = `<rect width="${PW}" height="${PH}" fill="#fff"/><rect width="${PW}" height="78" fill="#f2f3f5"/>`;
-  o += text("bold", "Building site", 28, 48, 25, ink) + text("sans", "October", PW - 28, 48, 20, grey, { anchor: "end" });
-  ROWS.forEach(([n, a, paid], i) => {
+  o += text("bold", copy.site, 28, 48, 25, ink) + text("sans", copy.month, PW - 28, 48, 20, grey, { anchor: "end" });
+  AMOUNTS.forEach(([a, paid], i) => {
+    const n = copy.rows[i];
     const y = 119 + i * RH;
     o += text("sans", n, 28, y, 21, ink) + text("bold", money(a), PW - 28, y, 21, ink, { anchor: "end" });
     o += `<rect x="236" y="${y - 21}" width="68" height="28" rx="14" fill="${paid ? "#d8f3e3" : "#f3e7c9"}"/>`;
-    o += text("bold", paid ? "Paid" : "Due", 270, y - 1.5, 15, paid ? "#0f6b3f" : "#7a581b", { anchor: "middle" });
+    o += text("bold", paid ? copy.paid : copy.due, 270, y - 1.5, 15, paid ? "#0f6b3f" : "#7a581b", { anchor: "middle" });
     o += `<path d="M28 ${y + 21}H${PW - 28}" stroke="#e6e8ec" stroke-width="1.5"/>`;
   });
   const y = 119 + 4 * RH + 10;
@@ -104,14 +159,14 @@ const hero = (t, mobile) => {
   const px = mobile ? M : W - M - PW * k, py = mobile ? 508 : (H - PH * k) / 2;
   const size = mobile ? 79 : 70, big = size * 1.2, lh = size * 1.16;
   const y0 = mobile ? 218 : 226;
-  const wx = M + width("bold", "From ", size), ww = width("serif", "paper", big);
-  let h = text("bold", "From", M, y0, size, t.fg) + text("serif", "paper", wx, y0, big, t.gold);
-  h += text("bold", "to product, and", M, y0 + lh, size, t.fg) + text("bold", "everything after.", M, y0 + 2 * lh, size, t.fg);
+  const wx = M + width("bold", `${copy.hero[0]} `, size), ww = width("serif", copy.hero[1], big);
+  let h = text("bold", copy.hero[0], M, y0, size, t.fg) + text("serif", copy.hero[1], wx, y0, big, t.gold);
+  h += text("bold", copy.hero[2], M, y0 + lh, size, t.fg) + text("bold", copy.hero[3], M, y0 + 2 * lh, size, t.fg);
   const sy = y0 - size * 0.24;
   h += `<path class="strike" pathLength="1" d="M${wx - 6} ${sy + 5}C${wx + ww * 0.3} ${sy - 7} ${wx + ww * 0.6} ${sy + 9} ${wx + ww + 6} ${sy - 4}" fill="none" stroke="${t.fg}" stroke-width="5" stroke-linecap="round"/>`;
   const by = mobile ? 72 : 84;
   h += logo(t, M - 6, by - 34, 1.35) + text("bold", "Sergeo", M + 60, by + 2, 27, t.fg) + text("serif", "Moffo", M + 60 + width("bold", "Sergeo ", 27), by + 2, 33, t.gold);
-  if (!mobile) h += text("sans", "Senior Java fullstack developer, Forward AI engineer", M, H - 62, 23, t.muted);
+  if (!mobile) h += text("sans", copy.role, M, H - 62, 23, t.muted);
 
   const move = (sign) => `0%,14%{transform:translateX(${-sign * PW}px)}42%,90%{transform:translateX(0)}100%{transform:translateX(${-sign * PW}px)}`;
   const css = `.win,.in,.scan,.strike{animation:10s cubic-bezier(.6,0,.3,1) infinite}
@@ -129,7 +184,7 @@ const hero = (t, mobile) => {
   const glows = mobile
     ? `<circle cx="640" cy="560" r="460" fill="url(#gg)"/><circle cx="40" cy="940" r="420" fill="url(#gp)"/>`
     : `<circle cx="1120" cy="60" r="460" fill="url(#gg)"/><circle cx="620" cy="560" r="420" fill="url(#gp)"/>`;
-  return frame(t, W, H, "From paper to product, and everything after.", css, h + panel, glows);
+  return frame(t, W, H, copy.hero.join(" "), css, h + panel, glows);
 };
 
 // ---------------------------------------------------------------- stack map
@@ -150,7 +205,7 @@ const mapDesktop = (t) => {
   }
   labels += `<rect x="570" y="198" width="320" height="68" rx="34" fill="${t.bg}" stroke="${t.fg}" stroke-width="6"/>`;
   labels += text("bold", "Java + Spring Boot", 730, 242, 30, t.fg, { anchor: "middle" });
-  labels += text("serif", "AI", 64, 104, 42, t.plum) + text("serif", "Product", 64, 190, 42, t.gold) + text("serif", "Delivery", 64, 336, 42, t.steel);
+  labels += text("serif", copy.lines[1], 64, 104, 42, t.plum) + text("serif", copy.lines[0], 64, 190, 42, t.gold) + text("serif", copy.lines[2], 64, 336, 42, t.steel);
   return [W, H, o + trains + labels];
 };
 const mapMobile = (t) => {
@@ -171,23 +226,22 @@ const mapMobile = (t) => {
   o += [["Kafka", 800], ["PostgreSQL", 900], ["MongoDB", 1000]].map(([s, y]) => st(s, X, y)).join("");
   o += `<circle cx="${X}" cy="630" r="25" fill="${t.bg}" stroke="${t.fg}" stroke-width="7"/><circle cx="${X}" cy="630" r="10" fill="${t.gold}"/>`;
   o += text("bold", "Java +", X + 48, 652, 39, t.fg) + text("bold", "Spring Boot", X + 48, 697, 39, t.fg);
-  o += text("serif", "Delivery", X - 210, 106, 48, t.steel, { anchor: "middle" }) + text("serif", "Product", X, 106, 48, t.gold, { anchor: "middle" }) + text("serif", "AI", X + 210, 106, 48, t.plum, { anchor: "middle" });
+  o += text("serif", copy.lines[2], X - 210, 106, 48, t.steel, { anchor: "middle" }) + text("serif", copy.lines[0], X, 106, 48, t.gold, { anchor: "middle" }) + text("serif", copy.lines[1], X + 210, 106, 48, t.plum, { anchor: "middle" });
   return [W, H, o];
 };
 const map = (t, mobile) => {
   const [W, H, body] = mobile ? mapMobile(t) : mapDesktop(t);
   const css = `.tr{stroke-dasharray:5 200;stroke-dashoffset:6;animation:r 7s linear infinite}.t1{animation-delay:-2.4s;animation-duration:8s}.t2{animation-delay:-4.5s;animation-duration:6s}@keyframes r{to{stroke-dashoffset:-101}}`;
-  return frame(t, W, H, "My stack as a metro map. Product, AI and delivery lines all meet at Java and Spring Boot.", css, body, `<circle cx="${W * 0.57}" cy="${H / 2}" r="${mobile ? 420 : 380}" fill="url(#gg)"/>`);
+  return frame(t, W, H, copy.stack, css, body, `<circle cx="${W * 0.57}" cy="${H / 2}" r="${mobile ? 420 : 380}" fill="url(#gg)"/>`);
 };
 
 // ---------------------------------------------------------------- intro
 // "*word*" is set in the gold serif, "_word_" in the foreground colour.
-const INTRO = "I take _entrepreneurs_ through their *whole digital transformation,* and I work on _products already running,_ today at *Accenture.*";
 const intro = (t, mobile) => {
   const W = mobile ? 720 : 1280, size = mobile ? 50 : 48, lh = size * 1.36;
   const words = [];
   let mode = "";
-  for (const raw of INTRO.split(" ")) {
+  for (const raw of copy.intro.split(" ")) {
     if (/^[*_]/.test(raw)) mode = raw[0];
     words.push([raw.replace(/[*_]/g, ""), mode]);
     if (/[*_]$/.test(raw)) mode = "";
@@ -200,7 +254,7 @@ const intro = (t, mobile) => {
     o += text(f, w, x, y, z, m === "*" ? t.gold : m ? t.fg : t.muted);
     x += len + size * 0.25;
   }
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${Math.ceil(y + size * 0.42)}" role="img"><title>${INTRO.replace(/[*_]/g, "")}</title>${o}</svg>\n`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${Math.ceil(y + size * 0.42)}" role="img"><title>${copy.intro.replace(/[*_]/g, "")}</title>${o}</svg>\n`;
 };
 
 const button = (t, label, solid) => {
@@ -210,21 +264,22 @@ const button = (t, label, solid) => {
 
 // ---------------------------------------------------------------- products
 // Square tiles: a crop from assets/shots, the name, and what it replaced.
-const PRODUCTS = [
-  ["wafly", "WaFly", "one shared phone"],
-  ["gestabill", "GestaBill", "carbon receipt book"],
-  ["gestachurch", "GestaChurch", "tally board"],
-  ["phileo", "Phileo", "printed cards"],
-  ["rezzotrack", "RezzoTrack", "a cousin’s word"],
-  ["postcraft", "PostCraft", "a blank page"],
-  ["gestahr", "GestaHR", "paper sign-in sheet"],
-  ["retrouvemoi", "RetrouveMoi", "forwarded post"],
-  ["gestaedu", "GestaEdu", "loose grade sheets"],
-];
-const tile = ([slug, name, old]) => {
+const PRODUCTS = {
+  wafly: "WaFly",
+  gestabill: "GestaBill",
+  gestachurch: "GestaChurch",
+  phileo: "Phileo",
+  rezzotrack: "RezzoTrack",
+  postcraft: "PostCraft",
+  gestahr: "GestaHR",
+  retrouvemoi: "RetrouveMoi",
+  gestaedu: "GestaEdu",
+};
+const tile = (slug, name) => {
+  const old = copy.replaced[slug];
   const img = fs.readFileSync(path.join(root, "assets", "shots", `${slug}.jpg`)).toString("base64");
   const w = width("hand", old, 42), ink = "#1f2a44";
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" role="img"><title>${name}, instead of ${old}</title>
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" role="img"><title>${name}, ${copy.insteadOf} ${old}</title>
 <clipPath id="c"><rect width="480" height="480" rx="26"/></clipPath><g clip-path="url(#c)"><rect width="480" height="480" fill="#fbfaf6"/>
 <image width="480" height="364" preserveAspectRatio="xMidYMid slice" href="data:image/jpeg;base64,${img}"/>
 ${text("bold", name, 26, 411, 40, "#0e0f12")}${text("hand", old, 26, 458, 42, ink)}
@@ -233,16 +288,21 @@ ${text("bold", name, 26, 411, 40, "#0e0f12")}${text("hand", old, 26, 458, 42, in
 `;
 };
 
-const save = (name, svg) => fs.writeFileSync(path.join(root, "assets", `${name}.svg`), svg);
-for (const p of PRODUCTS) save(`product-${p[0]}`, tile(p));
-for (const [name, t] of Object.entries(THEMES)) {
-  save(`button-site-${name}`, button(t, "See my work", true));
-  save(`button-call-${name}`, button(t, "Book a call", false));
-  save(`button-linkedin-${name}`, button(t, "LinkedIn", false));
-  for (const mobile of [false, true]) {
-    const suffix = name + (mobile ? "-mobile" : "");
-    save(`hero-${suffix}`, hero(t, mobile));
-    save(`intro-${suffix}`, intro(t, mobile));
-    save(`stack-${suffix}`, map(t, mobile));
+for (const lang of Object.keys(COPY)) {
+  copy = COPY[lang];
+  const dir = path.join(root, "assets", lang === "en" ? "" : lang);
+  fs.mkdirSync(dir, { recursive: true });
+  const save = (name, svg) => fs.writeFileSync(path.join(dir, `${name}.svg`), svg);
+  for (const [slug, name] of Object.entries(PRODUCTS)) save(`product-${slug}`, tile(slug, name));
+  for (const [name, t] of Object.entries(THEMES)) {
+    save(`button-site-${name}`, button(t, copy.buttons[0], true));
+    save(`button-call-${name}`, button(t, copy.buttons[1], false));
+    save(`button-linkedin-${name}`, button(t, "LinkedIn", false));
+    for (const mobile of [false, true]) {
+      const suffix = name + (mobile ? "-mobile" : "");
+      save(`hero-${suffix}`, hero(t, mobile));
+      save(`intro-${suffix}`, intro(t, mobile));
+      save(`stack-${suffix}`, map(t, mobile));
+    }
   }
 }

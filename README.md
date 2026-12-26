@@ -1,3 +1,5 @@
+<p align="right"><b>English</b> · <a href="README.fr.md">Français</a></p>
+
 <p>
 <picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/hero-dark-mobile.svg">
